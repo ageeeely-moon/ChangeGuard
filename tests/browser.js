@@ -48,6 +48,16 @@ window.addEventListener('load', async () => {
     const zipped = new Blob([Uint8Array.from(atob('COMPRESSED_FIXTURE'),c=>c.charCodeAt(0))]);
     const external = prepareImport(await spreadsheet(zipped),[]);
     check(external.items[0].title==='Example B' && assess(external.items[0]).score===6,'Compressed Excel import');
+    const arabic = prepareImport(await spreadsheet(workbook([
+      ['عنوان التغيير','الأثر','الاحتمالية'],
+      ['تجربة أ','١','٥'],
+      ['تجربة ب','٦','١'],
+      ['تجربة ج','٥','١']
+    ])),[]);
+    check(arabic.items.length===2 && arabic.errors.length===1,'Arabic rating outside 1–5');
+    const [low,high] = arabic.items;
+    check(low.impact===1 && low.likelihood===5 && high.impact===5 && high.likelihood===1,'Arabic rating boundaries');
+    check(assess(low).score===5 && assess(high).score===5,'Arabic rating scores');
     const bad = prepareImport([{values:['Title','Impact','Likelihood']},{line:2,values:['x','9','1']}],[]);
     check(bad.items.length===0 && bad.errors.length===1,'Invalid rating');
     $('new').click();
