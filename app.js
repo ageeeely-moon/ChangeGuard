@@ -178,7 +178,7 @@ function register(){
       const a=assess(r);
       return `<tr><td><bdi>${safe(r.title)}</bdi><small>${safe(r.service)} · ${new Date(r.updated).toLocaleDateString(ar?'ar-SA-u-ca-gregory':'en-GB')}</small></td>
       <td>${safe(r.owner||'—')}</td><td><span class="badge b${a.band}">${a.score} · ${bands()[a.band]}</span></td><td>${riskChip(a.residual)}</td><td>${types()[a.type]}</td>
-      <td><button class="minor" data-open="${i}">${t('Open','فتح')}</button><button class="minor remove" data-delete="${i}">${t('Delete','حذف')}</button></td></tr>`;
+      <td><button class="minor" data-open="${i}" aria-label="${t('Open','فتح')}: ${safe(r.title)}">${t('Open','فتح')}</button><button class="minor remove" data-delete="${i}" aria-label="${t('Delete','حذف')}: ${safe(r.title)}">${t('Delete','حذف')}</button></td></tr>`;
     }).join('')}</tbody></table>`:`<div class="empty"><h2>${records.length?t('No matches','لا توجد نتائج'):t('No saved changes yet','لم تحفظ أي تغيير بعد')}</h2><p>${records.length?t('Try another filter.','جرّب تصفية أخرى.'):t('Save your first assessment to see it here.','احفظ تقييمك الأول ليظهر هنا.')}</p></div>`;
     document.querySelectorAll('[data-open]').forEach(el=>el.onclick=()=>replace(view[+el.dataset.open]));
     document.querySelectorAll('[data-delete]').forEach(el=>el.onclick=()=>{
