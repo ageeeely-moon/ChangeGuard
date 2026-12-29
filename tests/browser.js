@@ -9,6 +9,32 @@ window.addEventListener('load', async () => {
     if (document.documentElement.lang !== 'en') $('lang').click();
     check(document.querySelector('.brand img').naturalWidth > 0, 'Logo failed to load');
     check(document.querySelectorAll('.cell').length === 25, 'Incomplete matrix');
+    const cell = (i,j) => document.querySelector(`.cell[data-i="${i}"][data-j="${j}"]`);
+    const onlyStop = el => el.tabIndex === 0 && document.querySelectorAll('.cell[tabindex="0"]').length === 1;
+    for (const [impact, likelihood] of [['Impact','Likelihood'], ['الأثر','الاحتمالية']]) {
+      const selected = cell(4,3);
+      check(onlyStop(selected), 'One matrix tab stop at the selected rating');
+      selected.focus();
+      const arrow = (key,i,j) => {
+        const event = new KeyboardEvent('keydown', {key, bubbles:true, cancelable:true});
+        document.activeElement.dispatchEvent(event);
+        check(event.defaultPrevented && document.activeElement === cell(i,j) && onlyStop(cell(i,j)), key);
+      };
+      arrow('ArrowUp',5,3);
+      arrow('ArrowUp',5,3);
+      arrow('ArrowRight',5,4);
+      arrow('ArrowRight',5,5);
+      arrow('ArrowRight',5,5);
+      check(cell(5,5).getAttribute('aria-label').startsWith(`${impact} 5, ${likelihood} 5,`), 'Matrix label');
+      arrow('ArrowLeft',5,4);
+      arrow('ArrowDown',4,4);
+      cell(1,2).focus();
+      arrow('ArrowLeft',1,1);
+      arrow('ArrowLeft',1,1);
+      arrow('ArrowDown',1,1);
+      check(selected.getAttribute('aria-pressed') === 'true', 'Moving focus should not change the rating');
+      $('lang').click();
+    }
     $('sample').click();
     check($('summary').textContent.includes('12') && $('result').textContent.includes('Verify the rollback'), 'Example');
     $('verified').click();
@@ -17,6 +43,7 @@ window.addEventListener('load', async () => {
     $('rollback').dispatchEvent(new Event('input'));
     check(!$('verified').checked, 'A revised plan must be verified again');
     document.querySelector('[data-i="2"][data-j="2"]').click();
+    check(onlyStop(cell(2,2)), 'Selecting a rating updates the tab stop');
     $('standard').click();
     check($('result').textContent.includes('Standard'), 'Standard path');
     $('emergency').click();

@@ -85,8 +85,8 @@ function editor(){
     ${choice('tested')}${choice('verified')}${choice('notified')}</section>${residualForm()}
     </div><div class="stack">
     <section class="card risk"><div class="summary row" id="summary" aria-live="polite"></div>
-    <div class="matrixBox"><div class="row"><h2>${t('Risk matrix','مصفوفة المخاطر')}</h2><small>${t('Select a cell to adjust','اختر خانة لتعديل التقييم')}</small></div>
-    <div class="plot" dir="ltr"><div class="axis">${l.impact}</div><div class="matrix">${cells}<span></span>${[1,2,3,4,5].map(i=>'<span class="tick">'+i+'</span>').join('')}</div><div class="bottom">${l.likelihood}</div></div>
+    <div class="matrixBox"><div class="row"><h2 id="matrixTitle">${t('Risk matrix','مصفوفة المخاطر')}</h2><small id="matrixHint">${t('Move with arrows. Select with Enter or Space.','تنقّل بالأسهم واختر بمفتاح الإدخال أو المسافة.')}</small></div>
+    <div class="plot" dir="ltr"><div class="axis">${l.impact}</div><div class="matrix" role="group" aria-labelledby="matrixTitle" aria-describedby="matrixHint">${cells}<span></span>${[1,2,3,4,5].map(i=>'<span class="tick">'+i+'</span>').join('')}</div><div class="bottom">${l.likelihood}</div></div>
     <div class="legend">${bands().map((b,i)=>`<span><i class="b${i}"></i>${b} <bdi>${['1–4','5–9','10–16','17–25'][i]}</bdi></span>`).join('')}</div></div></section>
     <section class="card" id="result" aria-live="polite"></section>
     <div class="row"><button class="minor" id="new">${icon('plus')}${t('New assessment','تقييم جديد')}</button><button id="xlsx">${icon('download')}Excel</button></div>
@@ -101,6 +101,7 @@ function editor(){
     if(id==='title') el.setCustomValidity('');
     update();
   };
+  document.querySelector('.matrix').onkeydown=moveInMatrix;
   document.querySelectorAll('.cell').forEach(el=>el.onclick=()=>{
     change.answers=null;
     change.impact=+el.dataset.i;change.likelihood=+el.dataset.j;
@@ -115,6 +116,25 @@ function editor(){
   $('xlsx').onclick=()=>{if(valid()) download([change])};
   update();
 }
+function moveInMatrix(event){
+  const cell=event.target;
+  if(!cell.matches('.cell') || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  // Impact increases upwards. The plot runs left to right in both languages.
+  let i=+cell.dataset.i, j=+cell.dataset.j;
+  switch(event.key){
+    case 'ArrowUp': i++; break;
+    case 'ArrowDown': i--; break;
+    case 'ArrowLeft': j--; break;
+    case 'ArrowRight': j++; break;
+    default: return;
+  }
+  event.preventDefault();
+  const next=event.currentTarget.querySelector(`.cell[data-i="${i}"][data-j="${j}"]`);
+  if(!next) return;
+  event.currentTarget.querySelector('.cell[tabindex="0"]').tabIndex=-1;
+  next.tabIndex=0;
+  next.focus();
+}
 function update(){
   showComparison();
   const {score,band,type,gaps:missing}=assess(change);
@@ -123,8 +143,11 @@ function update(){
   $('verified').disabled=!change.rollback.trim();
   $('verified').checked=change.verified;
   $('apply').textContent=change.answers && change.answers.every((v,i)=>v===Number($('q'+i).value))?t('Applied','تم التطبيق'):t('Apply rating','اعتماد الدرجات');
-  document.querySelectorAll('.cell').forEach(cell=>cell.setAttribute('aria-pressed',
-    +cell.dataset.i===change.impact && +cell.dataset.j===change.likelihood));
+  document.querySelectorAll('.cell').forEach(cell=>{
+    const selected=+cell.dataset.i===change.impact && +cell.dataset.j===change.likelihood;
+    cell.setAttribute('aria-pressed',selected);
+    cell.tabIndex=selected?0:-1;
+  });
   $('summary').innerHTML=`<div><small>${t('Initial risk score','درجة المخاطر الأولية')} · <bdi>${change.impact} × ${change.likelihood}</bdi></small><div class="score" dir="ltr"><strong>${score}</strong><small>/ 25</small></div></div><span class="badge b${band}">${bands()[band]}</span>`;
   const rationale=type===2?t('Urgency takes priority. Document any control exceptions.','الطوارئ لها الأولوية. وثّق أي استثناء من الضوابط.'):
     type===0?t('Low risk with a matching pre-authorized procedure.','مخاطر منخفضة وإجراء معتمد مسبقًا.'):
