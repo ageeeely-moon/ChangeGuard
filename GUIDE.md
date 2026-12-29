@@ -34,6 +34,17 @@ Open **Register → Import Excel → Download example template**. The sample row
 - Preview the counts and first ten new rows. Resolve every reported error before importing. Exact duplicates of the assessment inputs are skipped, including duplicates in the sheet. Edited rows are additions and never overwrite existing records.
 - Version 1 records remain in the same browser storage. Their residual risk starts as unrated. Version 1 exports work in either language. Back up your register before clearing site data.
 
+### Fix import errors
+
+Try each example separately with **Change title** set to **Update the banner** and **Likelihood** set to 2. Use 3 for **Impact** unless shown otherwise. Leave **Guided ratings** blank. After correcting the sheet, save it and select the file again to refresh the preview.
+
+| Message | Example problem | Correction |
+| --- | --- | --- |
+| `Duplicate column · Impact` | Both **Impact** and **الأثر** contain 3. | Keep **Impact** and remove the duplicate column. |
+| `Impact · 1–5` | **Impact** is 2.5. | Enter a whole number from 1 to 5, such as 3. |
+| `Missing rollback plan` | **Rollback tested** is Yes but **Rollback plan** is blank. | Enter a plan such as “If the banner is blank, restore the previous banner and reload the page.” |
+| `Incomplete residual assessment` | Only **Residual impact** is filled in (2). | Set **Residual likelihood** to 1. In **Controls and evidence**, enter “Restored the previous banner on the test site.” |
+
 ## العربية
 
 من **المؤشرات** اختر **استعراض مثال** لمراجعة ثمانية تغييرات افتراضية. تبقى هذه البيانات منفصلة عن سجلك. إذا فتحت مثالًا وحفظته بنفسك فسيُضاف إلى السجل. اختر **سجلاتي** للعودة. يمكنك التصفية حسب الخطر الأولي ونوع التغيير وحالة المتابعة. يعرض الرسم عدد التغييرات التي ينقصها كل ضابط، وقد يظهر التغيير نفسه في أكثر من ضابط.
@@ -45,3 +56,14 @@ Open **Register → Import Excel → Download example template**. The sample row
 للاستيراد افتح **السجل ← استيراد Excel ← تنزيل نموذج بمثال**. استبدل صف المثال ببيانات افتراضية. الأعمدة الإلزامية هي **عنوان التغيير** و**الأثر** و**الاحتمالية**. الدرجات أعداد صحيحة من 1 إلى 5. استخدم نعم أو لا لحقول التحقق. يجب أن يحتوي ملف XLSX على ورقة واحدة بلا صيغ أو وحدات ماكرو، بحد أقصى 1000 سجل و5 ميغابايت. تظهر أول عشرة سجلات جديدة في المعاينة. صحّح الأخطاء ثم أكّد الاستيراد. لا تُستبدل السجلات السابقة. تُتجاهل التكرارات المطابقة وتُضاف الصفوف المعدّلة كسجلات جديدة.
 
 تبقى سجلات الإصدار الأول محفوظة محليًا على المتصفح نفسه، وتظهر المخاطر المتبقية فيها كغير مقيّمة إلى أن تُدخل بياناتها.
+
+### تصحيح أخطاء الاستيراد
+
+جرّب كل مثال على حدة. اكتب **تحديث اللافتة** في **عنوان التغيير** وأدخل 2 في **الاحتمالية**. استخدم 3 في **الأثر** ما لم يذكر المثال قيمة أخرى. اترك **درجات الاستبيان** فارغة. بعد التصحيح، احفظ الملف واختره من جديد لتحديث المعاينة.
+
+| الرسالة | مثال على المشكلة | التصحيح |
+| --- | --- | --- |
+| `عمود مكرر · Impact` | يحتوي كل من عمودي **الأثر** و**Impact** على القيمة 3. | احتفظ بعمود **الأثر** واحذف العمود المكرر. |
+| `Impact · 1–5` | قيمة **الأثر** هي 2.5. | أدخل عددًا صحيحًا من 1 إلى 5، مثل 3. |
+| `خطة التراجع مفقودة` | قيمة **تم اختبار التراجع** هي نعم لكن **خطة التراجع** فارغة. | اكتب خطة مثل «إذا ظهرت اللافتة فارغة، فأعد اللافتة السابقة وأعد تحميل الصفحة». |
+| `تقييم متبقٍ غير مكتمل` | أُدخلت قيمة **الأثر المتبقي** فقط (2). | أدخل 1 في **الاحتمالية المتبقية** واكتب «تمت استعادة اللافتة السابقة في موقع الاختبار» في **الضوابط والأدلة**. |
